@@ -1,0 +1,136 @@
+#include"head.h"
+vector<PII>g[N];
+int dist[N];
+bool st[N];
+void dijkstra(int s)
+{
+	memset(dist, 0x3f, sizeof dist);
+	memset(st, 0, sizeof st);
+	priority_queue<PII, vector<PII>, greater<PII>>q;
+	dist[s] = 0;
+	q.push({ 0,s });
+	while (q.size())
+	{
+		auto [dis, u] = q.top();
+		q.pop();
+		if (st[u])continue;
+		st[u] = 1;
+		for (auto& [v,w] : g[u])
+		{
+			if (dist[v] > dist[u] + w)
+			{
+				dist[v] = dist[u] + w;
+				q.push({ dist[v],v });
+			}
+		}
+	}
+}
+
+auto dijkstra = [&](int s, vector<int>& d)->void
+	{
+		vector<int>st(n + 5);
+		priority_queue<PII, vector<PII>, greater<PII>>q;
+		d[s] = 0;
+		q.push({ 0,s });
+		while (q.size())
+		{
+			auto [dis, u] = q.top();
+			q.pop();
+			if (st[u])continue;
+			st[u] = 1;
+			for (auto& [v, w] : g[u])
+			{
+				if (d[v] > d[u] + w)
+				{
+					d[v] = d[u] + w;
+					q.push({ d[v],v });
+				}
+			}
+		}
+	};
+
+void spfa(int s)
+{
+	memset(dist, 0x3f, sizeof dist);
+	memset(st, 0, sizeof st);
+	queue<int>q;
+	dist[1] = 0;
+	st[1] = 0;//可不写
+	q.push(1);
+	while (q.size())
+	{
+		int u = q.front();
+		q.pop();
+		st[u] = 0;
+		for (auto& [v,w]:g[u])
+		{
+			if (dist[v] > dist[u] + w)
+			{
+				dist[v] = dist[u] + w;
+				if (!st[v])q.push(v), st[v] = 1;
+			}
+		}
+	}
+}
+
+int du[N];
+vector<int>top;
+void topsort()
+{
+	queue<int>q;
+	for (int i = 1; i <= n; i++)
+		if (!du[i])q.push(i), top.push_back(i);
+	while (q.size())
+	{
+		int u = q.front();
+		q.pop();
+		for (auto& [v, w] : g[u])
+			if (--du[v] == 0)top.push_back(v), q.push(v);
+	}
+}
+
+//spfa求负环
+int cnt[N];
+bool spfa()
+{
+	memset(cnt, 0, sizeof cnt);
+	queue<int>q;//tle了可以换成stack试试
+	q.push(0);
+	dist[0] = 0;
+	for (int i = 1; i <= n; i++)q.push(i), st[i] = 1;
+	while (q.size())
+	{
+		int u = q.front();
+		q.pop();
+		st[u] = 0;
+		for (int i = 0; i < g[u].size(); i++)
+		{
+			auto v = g[u][i];
+			if (dist[v.x] > dist[u] + v.y)
+			{
+				dist[v.x] = dist[u] + v.y;
+				cnt[v.x] = cnt[u] + 1;
+				if (cnt[v.x] >= n)return 1;//返回1表示有负环
+				if (!st[v.x])
+				{
+					q.push(v.x);
+					st[v.x] = 1;
+				}
+			}
+		}
+	}
+	return 0;//没有负环
+}
+
+int d[N][N];
+void floyd()
+{
+	for (int i = 1; i <= n; i++)
+		for (int j = 1; j <= n; j++)
+			if (i == j) d[i][j] = 0;
+			else d[i][j] = INF;
+	for (int k = 1; k <= n; k++)
+		for (int i = 1; i <= n; i++)
+			for (int j = 1; j <= n; j++)
+				d[i][j] = min(d[i][j], d[i][k] + d[k][j]);
+}
